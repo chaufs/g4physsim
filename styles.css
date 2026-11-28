@@ -27,7 +27,7 @@
 }
 
 body {
-  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -297,7 +297,7 @@ body {
 .explanation-banner {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-left: 5px solid var(--float-green);
+
   border-radius: var(--radius);
   padding: 14px 18px;
   box-shadow: var(--shadow);
@@ -539,16 +539,10 @@ input[type="range"] {
   border-radius: var(--radius);
   padding: 14px 16px;
   box-shadow: var(--shadow);
-  border-top: 4px solid var(--border);
+
 }
 
-.proof-card.proof-sink {
-  border-top-color: var(--sink-red);
-}
 
-.proof-card.proof-float {
-  border-top-color: var(--float-green);
-}
 
 .proof-header {
   display: flex;

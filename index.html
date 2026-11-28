@@ -8,23 +8,14 @@
 </head>
 <body>
   <header class="app-header">
-    <div class="brand">
-      <div class="brand-icon" aria-hidden="true">⚖️</div>
-      <div>
-        <h1>Buoyancy Lab &amp; Displacement Explorer</h1>
-        <p class="subtitle">Interactive Physics Simulation — Why Objects Float, Sink &amp; The Coin vs. Boat Paradox</p>
-      </div>
-    </div>
+
 
     <nav class="tab-nav" role="tablist" aria-label="Simulation Modes">
       <button class="tab-btn active" data-tab="lab" role="tab" aria-selected="true">
-        <span class="tab-num">1</span> Buoyancy Lab
+         Buoyancy Lab
       </button>
       <button class="tab-btn" data-tab="coin-boat" role="tab" aria-selected="false">
-        <span class="tab-num">2</span> Coin vs. Boat
-      </button>
-      <button class="tab-btn" data-tab="guide" role="tab" aria-selected="false">
-        <span class="tab-num">3</span> Why Things Float (Guide &amp; Quiz)
+         Coin vs. Boat
       </button>
     </nav>
   </header>
@@ -37,7 +28,7 @@
           <div class="canvas-card">
             <div class="canvas-toolbar">
               <div class="toolbar-hint">
-                💡 <strong>Drag</strong> blocks into the water, onto the <strong>Air Scale</strong>, or onto the <strong>Submerged Scale</strong>.
+                 <strong>Drag</strong> blocks into the water, onto the <strong>Air Scale</strong>, or onto the <strong>Submerged Scale</strong>.
               </div>
               <div class="toolbar-actions">
                 <button id="lab-two-blocks-btn" class="btn btn-secondary btn-sm" aria-pressed="false">
@@ -204,7 +195,7 @@
     <!-- ==================== TAB 2: COIN VS BOAT ==================== -->
     <section id="tab-coin-boat" class="tab-panel" role="tabpanel">
       <div class="paradox-banner">
-        <div class="paradox-icon">🪙 vs ⛵</div>
+        <div class="paradox-icon">Coin vs Boat</div>
         <div>
           <h2>The Coin vs. Boat Paradox</h2>
           <p>
@@ -220,7 +211,7 @@
           <div class="canvas-card">
             <div class="canvas-toolbar">
               <div class="toolbar-hint">
-                💡 <strong>Drag</strong> the Coin or Boat, <strong>Add Coins</strong> into the boat, or <strong>Crush the Boat</strong> into a solid lump!
+                <strong>Drag</strong> the Coin or Boat, <strong>Add Coins</strong> into the boat, or <strong>Crush the Boat</strong> into a solid lump!
               </div>
               <div class="toolbar-actions">
                 <button id="cb-drop-both-btn" class="btn btn-primary btn-sm">⬇ Drop Both in Water</button>
@@ -236,7 +227,7 @@
           <div class="comparison-cards">
             <div class="proof-card proof-sink" id="cb-coin-card">
               <div class="proof-header">
-                <h3>🪙 Solid Metal Coin</h3>
+                <h3>Coin</h3>
                 <span class="status-tag tag-sink" id="cb-coin-status">SINKS</span>
               </div>
               <div class="proof-bars">
@@ -259,7 +250,7 @@
 
             <div class="proof-card proof-float" id="cb-boat-card">
               <div class="proof-header">
-                <h3 id="cb-boat-card-title">⛵ Hollow Metal Boat</h3>
+                <h3 id="cb-boat-card-title">Hollow Metal Boat</h3>
                 <span class="status-tag tag-float" id="cb-boat-status">FLOATS</span>
               </div>
               <div class="proof-bars">
@@ -286,7 +277,7 @@
           <!-- Experiment 1: Coin Settings -->
           <div class="panel">
             <div class="panel-header">
-              <h2>🪙 Coin Properties</h2>
+              <h2>Coin Properties</h2>
               <span class="pill" id="cb-coin-dens-pill">8.96 g/cm³</span>
             </div>
             <div class="control-row">
@@ -309,7 +300,7 @@
           <!-- Experiment 2: Boat Shape & Cargo -->
           <div class="panel">
             <div class="panel-header">
-              <h2>⛵ Boat Shape &amp; Cargo</h2>
+              <h2>Boat Shape &amp; Cargo</h2>
               <span class="pill pill-fluid" id="cb-boat-eff-pill">0.50 g/cm³ avg</span>
             </div>
             <div class="control-row">
@@ -328,7 +319,7 @@
             </div>
 
             <div class="experiment-box">
-              <div class="exp-box-title">🧪 Experiment 1: Load Coins onto Boat</div>
+              <div class="exp-box-title"> Experiment 1: Load Coins onto Boat</div>
               <p class="small-note">Watch displaced water rise as cargo increases until weight exceeds max displacement!</p>
               <div class="btn-group">
                 <button id="cb-add-coin-btn" class="btn btn-primary btn-sm">+ Add Coin (+25 g)</button>
@@ -338,9 +329,9 @@
             </div>
 
             <div class="experiment-box mt-sm">
-              <div class="exp-box-title">🔨 Experiment 2: Crush Boat into Solid Metal</div>
+              <div class="exp-box-title"> Experiment 2: Crush Boat into Solid Metal</div>
               <p class="small-note">Same 500 g of metal, zero air trapped inside! Watch what happens when displaced volume shrinks.</p>
-              <button id="cb-crush-btn" class="btn btn-warning btn-full">🔨 Crush Boat into Solid Lump</button>
+              <button id="cb-crush-btn" class="btn btn-warning btn-full">Crush Boat into Solid Lump</button>
             </div>
           </div>
 
@@ -366,77 +357,6 @@
             </div>
           </div>
         </aside>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: CONCEPT GUIDE & QUIZ ==================== -->
-    <section id="tab-guide" class="tab-panel" role="tabpanel">
-      <div class="guide-container">
-        <div class="guide-hero">
-          <h2>Why Do Some Objects Float While Others Sink?</h2>
-          <p>Everything comes down to a tug-of-war between two vertical forces: <strong>Gravity pulling down</strong> and <strong>Buoyancy pushing up</strong>.</p>
-        </div>
-
-        <div class="concept-grid">
-          <article class="concept-card">
-            <div class="concept-icon">1️⃣</div>
-            <h3>Archimedes' Principle (The Upward Push)</h3>
-            <p>
-              When you place an object in a fluid (like water), it pushes fluid out of the way — this is called <strong>displacement</strong>.
-              The fluid pushes back upward with a <strong>Buoyant Force (<i>F</i><sub>b</sub>)</strong> equal to the <strong>weight of the displaced fluid</strong>:
-            </p>
-            <div class="formula-box">
-              <i>F</i><sub>b</sub> = Weight of Displaced Fluid = <i>ρ</i><sub>fluid</sub> × <i>V</i><sub>submerged</sub> × <i>g</i>
-            </div>
-            <ul>
-              <li><strong>Floats:</strong> When max possible buoyant force ≥ object's weight (<i>F</i><sub>b,max</sub> ≥ <i>F</i><sub>g</sub>). The object settles where <i>F</i><sub>b</sub> = <i>F</i><sub>g</sub>.</li>
-              <li><strong>Sinks:</strong> When even 100% submerged, the weight of displaced water is still less than the object's weight (<i>F</i><sub>b,max</sub> &lt; <i>F</i><sub>g</sub>).</li>
-            </ul>
-          </article>
-
-          <article class="concept-card">
-            <div class="concept-icon">2️⃣</div>
-            <h3>Why a Heavy Boat Floats &amp; a Light Coin Sinks</h3>
-            <p>
-              Many people think heavy things sink and light things float. <strong>That's a myth!</strong> A steel cruise ship weighs tens of thousands of tons, while a penny weighs just a few grams.
-            </p>
-            <div class="compare-mini">
-              <div class="cm-bad">
-                <strong>🪙 Coin (10 g)</strong>
-                <p>Compact &amp; solid. It only pushes aside <strong>1.1 g</strong> of water. Because <strong>10 g &gt; 1.1 g</strong>, it is heavier than the water it displaces → <strong>Sinks</strong>.</p>
-              </div>
-              <div class="cm-good">
-                <strong>⛵ Boat (500 g)</strong>
-                <p>Hollow hull traps air, giving it a huge volume (<strong>1,000 mL</strong>). It easily pushes aside <strong>500 g</strong> of water before filling up → <strong>Floats</strong>.</p>
-              </div>
-            </div>
-            <p class="mt-sm">
-              If you crush that exact same 500 g boat into a solid metal ball, it loses its trapped air volume and sinks — proving it's all about <strong>displaced water vs. object weight</strong>!
-            </p>
-          </article>
-
-          <article class="concept-card">
-            <div class="concept-icon">3️⃣</div>
-            <h3>The Density Rule (and Average Density)</h3>
-            <p>
-              Comparing the object's <strong>average density</strong> (<i>ρ</i> = total mass / total volume) to the fluid's density is a fast shortcut:
-            </p>
-            <ul>
-              <li>If <i>ρ</i><sub>avg</sub> &lt; <i>ρ</i><sub>fluid</sub> → <strong>Floats</strong> (like wood 0.60 kg/L or a hollow boat 0.50 kg/L in water 1.00 kg/L).</li>
-              <li>If <i>ρ</i><sub>avg</sub> &gt; <i>ρ</i><sub>fluid</sub> → <strong>Sinks</strong> (like a solid copper coin 8.96 kg/L in water).</li>
-              <li>If <i>ρ</i><sub>avg</sub> = <i>ρ</i><sub>fluid</sub> → <strong>Neutral Buoyancy</strong> (hovers anywhere underwater!).</li>
-            </ul>
-            <p class="mt-sm">
-              <em>Bonus:</em> Changing the fluid works too! A solid copper coin (8.96 kg/L) sinks in water (1.00 kg/L), but <strong>floats in liquid mercury</strong> (13.60 kg/L)! Try it in Tab 1 or Tab 2!
-            </p>
-          </article>
-        </div>
-
-        <!-- Quick Interactive Concept Check Quiz -->
-        <div class="quiz-panel">
-          <h3>📝 Check Your Understanding</h3>
-          <div id="quiz-container"></div>
-        </div>
       </div>
     </section>
   </main>

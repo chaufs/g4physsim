@@ -775,8 +775,8 @@
     const crushBtn = document.getElementById("cb-crush-btn");
     crushBtn.classList.toggle("is-crushed", cbState.boat.crushed);
     crushBtn.textContent = cbState.boat.crushed
-      ? "⛵ Reshape Lump Back into Hollow Boat"
-      : "🔨 Crush Boat into Solid Lump";
+      ? "Reshape Lump Back into Hollow Boat"
+      : "Crush Boat into Solid Lump";
 
     // Comparison Proof Cards
     const coinFloats = cm.maxDispGrams >= cbState.coin.mass;
@@ -800,8 +800,8 @@
     const boatCard = document.getElementById("cb-boat-card");
     const boatStatus = document.getElementById("cb-boat-status");
     document.getElementById("cb-boat-card-title").textContent = cbState.boat.crushed
-      ? "🪨 Crushed Solid Metal Lump"
-      : "⛵ Hollow Metal Boat";
+      ? "Crushed Solid Metal Lump"
+      : "Hollow Metal Boat";
     boatCard.className = `proof-card ${boatFloats ? "proof-float" : "proof-sink"}`;
     boatStatus.className = `status-tag ${boatFloats ? "tag-float" : "tag-sink"}`;
     boatStatus.textContent = cbState.boat.flooded ? "FLOODED & SUNK" : boatFloats ? "FLOATS" : "SINKS";
@@ -1245,106 +1245,10 @@
   }
 
   // =========================================================================
-  // TAB 3: INTERACTIVE CONCEPT CHECK QUIZ
-  // =========================================================================
-  const QUIZ_DATA = [
-    {
-      q: "1. Why does a 10 g copper coin sink in water while a 500 g metal boat floats?",
-      options: [
-        "Because 10 g is denser than 500 g",
-        "Because the coin is heavier than the water it displaces, while the hollow boat displaces enough water to match its weight",
-        "Because water pushes harder on curved shapes than flat shapes",
-        "Because the boat weighs less than the coin"
-      ],
-      correct: 1,
-      explain: "Correct! Total weight doesn't decide floating. The solid coin only displaces ~1.1 g of water (10 g > 1.1 g, so it sinks), whereas the hollow boat can displace up to 1,000 g of water (500 g ≤ 1,000 g, so it floats)."
-    },
-    {
-      q: "2. What happens if you crush that 500 g metal boat into a tight solid metal lump with no air inside?",
-      options: [
-        "It still floats because its mass is still 500 g",
-        "It floats higher because it takes up less space",
-        "It sinks because its volume shrank and it can no longer displace 500 g of water",
-        "It hovers halfway down the tank"
-      ],
-      correct: 2,
-      explain: "Spot on! Crushing removes the trapped air pocket, reducing displaced water volume from 1,000 mL down to ~64 mL (~64 g of water). Since 500 g > 64 g, the exact same metal sinks!"
-    },
-    {
-      q: "3. According to Archimedes' Principle, what equals the upward Buoyant Force on an object?",
-      options: [
-        "The weight of the object itself",
-        "The weight of the fluid displaced by the submerged part of the object",
-        "The total weight of all water in the entire tank",
-        "The mass of the object divided by gravity"
-      ],
-      correct: 1,
-      explain: "Exactly! Buoyant Force = Weight of Displaced Fluid (ρ_fluid × V_submerged × g)."
-    },
-    {
-      q: "4. Will a solid copper coin (density 8.96 g/cm³) float in liquid mercury (density 13.60 g/cm³)?",
-      options: [
-        "No, all metals sink in all liquids",
-        "Yes, because the mercury it displaces weighs more than the coin",
-        "Only if you drop it gently"
-      ],
-      correct: 1,
-      explain: "Yes! Even 1 mL of mercury weighs 13.6 g, which is heavier than 1 mL of copper (8.96 g). Try selecting Liquid Mercury in Tab 1 or Tab 2 to see it!"
-    }
-  ];
-
-  function buildQuiz() {
-    const container = document.getElementById("quiz-container");
-    container.innerHTML = "";
-    QUIZ_DATA.forEach((item, idx) => {
-      const qDiv = document.createElement("div");
-      qDiv.className = "quiz-question";
-
-      const title = document.createElement("div");
-      title.className = "quiz-q-title";
-      title.textContent = item.q;
-      qDiv.appendChild(title);
-
-      const optsDiv = document.createElement("div");
-      optsDiv.className = "quiz-options";
-
-      const feedback = document.createElement("div");
-      feedback.className = "quiz-feedback hidden";
-
-      item.options.forEach((optText, oIdx) => {
-        const btn = document.createElement("button");
-        btn.className = "quiz-opt-btn";
-        btn.textContent = optText;
-        btn.addEventListener("click", () => {
-          optsDiv.querySelectorAll(".quiz-opt-btn").forEach((b, bIdx) => {
-            b.classList.remove("correct", "wrong");
-            if (bIdx === item.correct) b.classList.add("correct");
-          });
-          if (oIdx === item.correct) {
-            feedback.className = "quiz-feedback ok";
-            feedback.textContent = item.explain;
-          } else {
-            btn.classList.add("wrong");
-            feedback.className = "quiz-feedback no";
-            feedback.textContent = "Not quite — try thinking about the weight of the displaced water!";
-          }
-          feedback.classList.remove("hidden");
-        });
-        optsDiv.appendChild(btn);
-      });
-
-      qDiv.appendChild(optsDiv);
-      qDiv.appendChild(feedback);
-      container.appendChild(qDiv);
-    });
-  }
-
-  // =========================================================================
   // ANIMATION LOOP
   // =========================================================================
   syncLabInputs();
   syncCbUI();
-  buildQuiz();
 
   let lastTime = performance.now();
   function loop(now) {
