@@ -26,30 +26,36 @@
       <div class="sim-layout">
         <div class="stage-column">
           <div class="canvas-card">
-            <div class="canvas-toolbar">
-              <div class="toolbar-hint">
-                 <strong>Drag</strong> blocks into the water, onto the <strong>Air Scale</strong>, or onto the <strong>Submerged Scale</strong>.
-              </div>
-              <div class="toolbar-actions">
-                <button id="lab-two-blocks-btn" class="btn btn-secondary btn-sm" aria-pressed="false">
-                  + Compare 2 Blocks
-                </button>
-                <button id="lab-reset-btn" class="btn btn-accent btn-sm">↺ Reset Lab</button>
-              </div>
-            </div>
             <div class="canvas-wrap">
               <canvas id="lab-canvas"></canvas>
+              <div class="lab-help">
+                <button type="button" id="lab-help-btn" aria-label="How to use" aria-describedby="lab-help-tip">?</button>
+                <span role="tooltip" id="lab-help-tip" hidden>Drag a block onto either scale. Raise the tank scale to weigh it above the water.</span>
+              </div>
+              <button id="lab-reset-btn" class="btn btn-warning">↺ Reset Lab</button>
             </div>
           </div>
 
-          <!-- Dynamic Live Physics Explanation -->
-          <div id="lab-explanation" class="explanation-banner">
-            <div class="exp-badge" id="lab-exp-badge">FLOATING</div>
-            <div class="exp-body">
-              <h3 id="lab-exp-title">Why is Block A floating?</h3>
-              <p id="lab-exp-text"></p>
+          <div class="panel">
+            <div class="control-row">
+              <div class="label-split">
+                <label for="lab-subscale-height">Tank scale height</label>
+                <span class="val" id="lab-subscale-val">Bottom</span>
+              </div>
+              <input type="range" id="lab-subscale-height" min="0" max="100" step="1" value="0" />
             </div>
           </div>
+          <details id="lab-explanations" class="panel lab-disclosure">
+            <summary>Explanation</summary>
+            <div id="lab-explanation-A" class="explanation-banner">
+              <span class="exp-badge"></span>
+              <div class="exp-body"><h3>Block A</h3><p></p></div>
+            </div>
+            <div id="lab-explanation-B" class="explanation-banner hidden">
+              <span class="exp-badge"></span>
+              <div class="exp-body"><h3>Block B</h3><p></p></div>
+            </div>
+          </details>
         </div>
 
         <aside class="controls-column">
@@ -93,6 +99,7 @@
             </div>
           </div>
 
+          <button id="lab-two-blocks-btn" class="btn btn-accent" aria-controls="lab-panel-b" aria-pressed="false">+ Compare 2 Blocks</button>
           <!-- Block B Controls (hidden unless 2-block compare active) -->
           <div class="panel hidden" id="lab-panel-b">
             <div class="panel-header">
@@ -169,10 +176,7 @@
           </div>
 
           <!-- Force Vectors & Display Options -->
-          <div class="panel">
-            <div class="panel-header">
-              <h2>Force Vectors &amp; Tools</h2>
-            </div>
+          <details class="panel lab-disclosure"><summary>Vectors and display</summary>
             <div class="checkbox-grid">
               <label class="check-item"><input type="checkbox" id="lab-show-fg" checked /> <span class="dot dot-fg"></span> Gravity (Weight)</label>
               <label class="check-item"><input type="checkbox" id="lab-show-fb" checked /> <span class="dot dot-fb"></span> Buoyancy</label>
@@ -180,14 +184,10 @@
               <label class="check-item"><input type="checkbox" id="lab-show-values" checked /> Force Values (N)</label>
               <label class="check-item"><input type="checkbox" id="lab-show-depth" /> Depth Lines</label>
             </div>
-            <div class="control-row mt-sm">
-              <div class="label-split">
-                <label for="lab-subscale-height">Submerged Scale Height</label>
-                <span class="val" id="lab-subscale-val">Bottom</span>
-              </div>
-              <input type="range" id="lab-subscale-height" min="0" max="100" step="1" value="0" />
-            </div>
-          </div>
+            </details>
+          <details open class="panel lab-disclosure"><summary>Scale units</summary>
+              <select id="lab-scale-unit" aria-label="Scale units"><option value="N">Newtons (N)</option><option value="kgf">Kilogram-force (kgf)</option><option value="lbf">Pound-force (lbf)</option></select>
+            </details>
         </aside>
       </div>
     </section>

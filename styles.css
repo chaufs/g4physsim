@@ -825,3 +825,44 @@ input[type="range"] {
   background: var(--sink-bg);
   color: #991b1b;
 }
+
+#tab-lab .lab-disclosure > summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: #334155;
+}
+#tab-lab .lab-disclosure[open] > summary { margin-bottom: .65rem; }
+#tab-lab .canvas-toolbar { justify-content: space-between; align-items: start; }
+#tab-lab .canvas-toolbar p { max-width: 36ch; margin: 0; }
+#tab-lab #lab-two-blocks-btn { width: 100%; padding: .7rem; }
+#tab-lab #lab-two-blocks-btn[aria-pressed="true"] { background: #14532d; }
+#tab-lab .control-row + details { margin-top: .8rem; }
+
+#tab-lab .lab-help, #lab-reset-btn { position: absolute; top: .65rem; }
+#tab-lab .lab-help { left: .65rem; z-index: 1; }
+#lab-reset-btn { right: .65rem; }
+#lab-help-btn {
+  width: 2rem; height: 2rem; border-radius: 50%;
+  background: white; border: 1px solid var(--border); color: #334155;
+  font: inherit; font-weight: 700; cursor: help;
+}
+#lab-help-tip {
+  position: absolute; top: 100%; left: 0; width: min(15rem, 65vw);
+  padding: .65rem .8rem; border-radius: .5rem;
+  background: #1e293b; color: white; font-size: .85rem;
+}
+#tab-lab .lab-disclosure { padding: .65rem 1rem; }
+#tab-lab .lab-disclosure > summary {
+  display: flex; align-items: center; justify-content: space-between;
+  list-style: none;
+}
+#tab-lab summary::-webkit-details-marker { display: none; }
+#tab-lab .lab-disclosure > summary::after {
+  content: ''; width: .45rem; height: .45rem; margin-right: .25rem;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+#tab-lab .lab-disclosure[open] > summary::after { transform: rotate(225deg); }
+#lab-explanations .explanation-banner {
+  border: 0; border-top: 1px solid var(--border); border-radius: 0;
+  box-shadow: none; padding: .75rem 0 .25rem;
+}
