@@ -118,7 +118,7 @@
     ctx.restore();
   }
 
-  function drawScale(ctx, cx, platformY, readingNewtons, label, subLabel) {
+  function drawScale(ctx, cx, platformY, readingNewtons, label, subLabel, unit = "N") {
     ctx.save();
     // Base body
     const w = 104;
@@ -145,7 +145,8 @@
     ctx.font = "bold 13px Consolas, monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(`${readingNewtons.toFixed(1)} N`, cx, by + 17.5);
+    const divisor = unit === "kgf" ? 9.80665 : unit === "lbf" ? 4.448221615 : 1;
+    ctx.fillText(`${(readingNewtons / divisor).toFixed(unit === "N" ? 1 : 2)} ${unit}`, cx, by + 17.5);
 
     // Label below
     ctx.fillStyle = "#475569";
@@ -185,10 +186,11 @@
   // TAB 1: BUOYANCY LAB SIMULATION
   // =========================================================================
   const labCanvas = document.getElementById("lab-canvas");
+  const labScaleUnit = document.getElementById("lab-scale-unit");
   const LAB_TANK = { left: 235, right: 675, top: 112, bottom: 432, baseWaterY: 232 };
   const LAB_AIR_SCALE = { cx: 110, platformY: 394 };
   const LAB_GROUND_Y = 432;
-  const LAB_SUB_SCALE = { cx: 595, minY: 258, maxY: 404 };
+  const LAB_SUB_SCALE = { cx: 595, minY: 134, maxY: LAB_TANK.bottom - 66 };
 
   const labState = {
     twoBlocks: false,
@@ -321,8 +323,31 @@
 
   document.getElementById("lab-subscale-height").addEventListener("input", (e) => {
     const val = parseInt(e.target.value, 10);
+    const oldY = getSubScaleY();
     labState.subScaleFrac = val / 100;
+    const newY = getSubScaleY();
+    for (const block of Object.values(labState.blocks)) {
+      const { w, h } = getBlockSizePx(block.volume);
+      const overPlatform = Math.abs(block.x + w / 2 - LAB_SUB_SCALE.cx) <= 52;
+      const bottom = block.y + h;
+      if (overPlatform && (block.onSubScale || (bottom <= oldY + 1 && bottom >= newY))) {
+        block.y = newY - h;
+        block.vy = 0;
+      }
+    }
     document.getElementById("lab-subscale-val").textContent = val === 0 ? "Bottom" : val === 100 ? "Top" : `${val}%`;
+  });
+
+  const helpButton = document.getElementById("lab-help-btn");
+  const helpTip = document.getElementById("lab-help-tip");
+  const help = helpButton.parentElement;
+  help.addEventListener("pointerenter", () => { helpTip.hidden = false; });
+  help.addEventListener("pointerleave", () => { helpTip.hidden = document.activeElement !== helpButton; });
+  helpButton.addEventListener("focus", () => { helpTip.hidden = false; });
+  helpButton.addEventListener("click", () => { helpTip.hidden = false; });
+  helpButton.addEventListener("blur", () => { helpTip.hidden = true; });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") helpTip.hidden = true;
   });
 
   const twoBlocksBtn = document.getElementById("lab-two-blocks-btn");
@@ -330,6 +355,7 @@
     labState.twoBlocks = !labState.twoBlocks;
     twoBlocksBtn.setAttribute("aria-pressed", String(labState.twoBlocks));
     twoBlocksBtn.textContent = labState.twoBlocks ? "✓ Comparing 2 Blocks" : "+ Compare 2 Blocks";
+    document.getElementById("lab-explanation-B").classList.toggle("hidden", !labState.twoBlocks);
     document.getElementById("lab-panel-b").classList.toggle("hidden", !labState.twoBlocks);
   });
 
@@ -372,7 +398,11 @@
     const b = labState.blocks[labState.draggingId];
     const { w, h } = getBlockSizePx(b.volume);
     b.x = clamp(pt.x - labState.dragOffsetX, 12, 685 - w);
-    b.y = clamp(pt.y - labState.dragOffsetY, 16, LAB_GROUND_Y - h);
+    const center = b.x + w / 2;
+    let supportY = LAB_GROUND_Y;
+    if (Math.abs(center - LAB_SUB_SCALE.cx) <= 52) supportY = getSubScaleY();
+    if (Math.abs(center - LAB_AIR_SCALE.cx) <= 52) supportY = LAB_AIR_SCALE.platformY;
+    b.y = clamp(pt.y - labState.dragOffsetY, 16, supportY - h);
   });
 
   const endLabDrag = () => {
@@ -482,41 +512,33 @@
       document.getElementById(`lab-sub-${lower}`).textContent = `${(b.subFrac * 100).toFixed(0)}%`;
     });
 
-    // Live explanation for Block A
-    const a = labState.blocks.A;
-    const densA = a.mass / a.volume;
-    const fDens = labState.fluidDensity;
-    const maxFbA = fDens * a.volume * labState.gravity;
-    const maxDispKg = fDens * a.volume;
-
-    const banner = document.getElementById("lab-explanation");
-    const badge = document.getElementById("lab-exp-badge");
-    const title = document.getElementById("lab-exp-title");
-    const text = document.getElementById("lab-exp-text");
-
-    banner.classList.remove("is-sinking", "is-neutral");
-    if (a.subFrac === 0) {
-      badge.textContent = "OUT OF FLUID";
-      title.textContent = "Drag Block A into the fluid to test buoyancy!";
-      text.innerHTML = `Block A has mass <strong>${a.mass.toFixed(2)} kg</strong> and volume <strong>${a.volume.toFixed(2)} L</strong> (density <strong>${densA.toFixed(2)} kg/L</strong>). ` +
-        `If fully submerged, it would displace <strong>${maxDispKg.toFixed(2)} kg</strong> of fluid (max buoyancy = <strong>${maxFbA.toFixed(1)} N</strong> vs. weight <strong>${a.fg.toFixed(1)} N</strong>).`;
-    } else if (Math.abs(densA - fDens) < 0.02) {
-      banner.classList.add("is-neutral");
-      badge.textContent = "NEUTRAL BUOYANCY";
-      title.textContent = "Why is Block A hovering underwater?";
-      text.innerHTML = `Block A's density (<strong>${densA.toFixed(2)} kg/L</strong>) matches the fluid's density (<strong>${fDens.toFixed(2)} kg/L</strong>). ` +
-        `Its weight (<strong>${a.fg.toFixed(1)} N</strong>) equals the weight of the fluid it displaces (<strong>${a.fb.toFixed(1)} N</strong>), so net force is zero anywhere underwater.`;
-    } else if (densA < fDens) {
-      badge.textContent = "FLOATING";
-      title.textContent = `Why is Block A floating (${(a.subFrac * 100).toFixed(0)}% submerged)?`;
-      text.innerHTML = `Block A's weight is <strong>${a.fg.toFixed(1)} N</strong> (${a.mass.toFixed(2)} kg), which is <strong>lighter</strong> than the max fluid it can displace (<strong>${maxFbA.toFixed(1)} N</strong> / ${maxDispKg.toFixed(2)} kg). ` +
-        `It settles when ${(a.subFrac * 100).toFixed(0)}% submerged because at that depth, displaced fluid weight equals its weight (<strong>${a.fb.toFixed(1)} N = ${a.fg.toFixed(1)} N</strong>).`;
-    } else {
-      banner.classList.add("is-sinking");
-      badge.textContent = "SINKING";
-      title.textContent = "Why does Block A sink to the bottom?";
-      text.innerHTML = `Even 100% submerged, Block A only displaces <strong>${a.volume.toFixed(2)} L</strong> of fluid, weighing <strong>${maxFbA.toFixed(1)} N</strong> (${maxDispKg.toFixed(2)} kg). ` +
-        `Because Block A's weight (<strong>${a.fg.toFixed(1)} N</strong>) is <strong>heavier than the fluid it displaces</strong> (density ${densA.toFixed(2)} &gt; ${fDens.toFixed(2)} kg/L), gravity wins and it sinks.`;
+    if (!document.getElementById("lab-explanations").open) return;
+    for (const id of labState.twoBlocks ? ["A", "B"] : ["A"]) {
+      const block = labState.blocks[id];
+      const row = document.getElementById("lab-explanation-" + id);
+      const density = block.mass / block.volume;
+      const fluid = labState.fluidDensity;
+      let state, description;
+      if (block.onAirScale || block.onSubScale) {
+        state = "On scale";
+        description = `The scale supports ${block.fn.toFixed(1)} N. Buoyancy supplies ${block.fb.toFixed(1)} N of the block’s ${block.fg.toFixed(1)} N weight.`;
+      } else if (block.subFrac === 0) {
+        state = "Out of fluid";
+        description = "The fluid exerts no buoyant force while the block is above its surface.";
+      } else if (Math.abs(density - fluid) < 1e-6) {
+        state = "Neutral density";
+        description = "The block and fluid have equal densities. When fully submerged, buoyancy balances its weight.";
+      } else if (density < fluid) {
+        state = "Floats";
+        description = `The block is less dense than the fluid. At rest it floats with ${Math.round(100 * density / fluid)}% of its volume submerged.`;
+      } else {
+        state = "Sinks";
+        description = "The block is denser than the fluid. Even fully submerged, its weight exceeds the buoyant force.";
+      }
+      row.classList.toggle("is-sinking", state === "Sinks");
+      row.classList.toggle("is-neutral", state === "Neutral density");
+      row.querySelector(".exp-badge").textContent = state;
+      row.querySelector("p").textContent = description;
     }
   }
 
@@ -542,7 +564,7 @@
       if (labState.blocks[id].onAirScale) airScaleReading += labState.blocks[id].fn;
       if (labState.blocks[id].onSubScale) subScaleReading += labState.blocks[id].fn;
     }
-    drawScale(ctx, LAB_AIR_SCALE.cx, LAB_AIR_SCALE.platformY, airScaleReading, "Air Scale", "(True Weight)");
+    drawScale(ctx, LAB_AIR_SCALE.cx, LAB_AIR_SCALE.platformY, airScaleReading, "Air Scale", null, labScaleUnit.value);
 
     // Tank interior & fluid
     const fStyle = getFluidStyle(labState.fluidDensity, labState.fluidKey);
@@ -583,10 +605,10 @@
     ctx.strokeStyle = "#94a3b8";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(LAB_SUB_SCALE.cx, LAB_TANK.top + 20);
+    ctx.moveTo(LAB_SUB_SCALE.cx, subY + 44);
     ctx.lineTo(LAB_SUB_SCALE.cx, LAB_TANK.bottom);
     ctx.stroke();
-    drawScale(ctx, LAB_SUB_SCALE.cx, subY, subScaleReading, "Submerged Scale", "(Apparent Weight)");
+    drawScale(ctx, LAB_SUB_SCALE.cx, subY, subScaleReading, "Tank Scale", null, labScaleUnit.value);
 
     // Tank Glass Walls
     ctx.strokeStyle = "#334155";
@@ -640,7 +662,7 @@
     ctx.lineTo(beakerX + beakerW, beakerTop);
     ctx.stroke();
 
-    drawScale(ctx, beakerX + beakerW / 2, beakerBottom, dispWeightN, "Displaced Weight", "(= Total Buoyancy)");
+    drawScale(ctx, beakerX + beakerW / 2, beakerBottom, dispWeightN, "Displaced Weight", null, labScaleUnit.value);
 
     // Draw blocks
     for (const id of activeIds) {
