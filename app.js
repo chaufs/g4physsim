@@ -2,6 +2,24 @@
   "use strict";
 
   // =========================================================================
+  // PHYSICS EQUATIONS IMPLEMENTED IN THIS SIMULATION
+  // 1. Buoyant Force:      Fb = rho_f * V_disp * g             (Newtons, N)
+  // 2. Fluid Pressure:     P  = P0 + rho_f * g * h             (Pascals, Pa)
+  // 3. Object Weight:      W  = rho_obj * V_obj * g            (Newtons, N)
+  // 4. Partial Submersion: V_submerged / V_obj = rho_obj / rho_f
+  //    (Note: 1 kg/L = 1000 kg/m^3, 1 L = 0.001 m^3, P0 = 101,325 Pa)
+  // =========================================================================
+  const ATMOSPHERIC_PRESSURE_PA = 101325; // Sea-level surface pressure P0 (Pa)
+  const PIXELS_PER_METER = 100;           // Depth scale: 100 px = 1.00 m
+
+  function computeFluidPressurePa(fluidDensityKgPerL, gravity, depthMeters) {
+    // Convert density from kg/L to kg/m^3 (multiply by 1000) for SI Pascals
+    const rhoFluidSI = fluidDensityKgPerL * 1000;
+    const h = Math.max(0, depthMeters);
+    return ATMOSPHERIC_PRESSURE_PA + rhoFluidSI * gravity * h;
+  }
+
+  // =========================================================================
   // CONSTANTS & MATERIAL / FLUID TABLES
   // =========================================================================
   const MATERIALS = {
@@ -228,6 +246,8 @@
       fb: 0,
       fn: 0,
       subFrac: 0,
+      depthM: 0,
+      pressureBottomPa: ATMOSPHERIC_PRESSURE_PA,
       onAirScale: false,
       onSubScale: false
     };
@@ -440,8 +460,12 @@
       const { w, h } = getBlockSizePx(b.volume);
       const cx = b.x + w / 2;
 
+      // Equation 3 & 1: W = m * g = rho_obj * V_obj * g; Fb = rho_f * V_disp * g
       b.fg = b.mass * labState.gravity;
       b.fb = labState.fluidDensity * (b.volume * b.subFrac) * labState.gravity;
+      // Equation 2: P = P0 + rho_f * g * h at block's bottom depth h (m)
+      b.depthM = b.subFrac > 0 ? Math.max(0, (b.y + h - labState.waterY) / PIXELS_PER_METER) : 0;
+      b.pressureBottomPa = computeFluidPressurePa(labState.fluidDensity, labState.gravity, b.depthM);
       b.fn = 0;
       b.onAirScale = false;
       b.onSubScale = false;
@@ -527,13 +551,13 @@
         description = "The fluid exerts no buoyant force while the block is above its surface.";
       } else if (Math.abs(density - fluid) < 1e-6) {
         state = "Neutral density";
-        description = "The block and fluid have equal densities. When fully submerged, buoyancy balances its weight.";
+        description = `The block and fluid have equal densities. When fully submerged, buoyancy balances its weight (P = ${(block.pressureBottomPa / 1000).toFixed(2)} kPa at h = ${block.depthM.toFixed(2)} m).`;
       } else if (density < fluid) {
         state = "Floats";
-        description = `The block is less dense than the fluid. At rest it floats with ${Math.round(100 * density / fluid)}% of its volume submerged.`;
+        description = `The block is less dense than the fluid. At rest it floats with ${Math.round(100 * density / fluid)}% of its volume submerged (bottom depth h = ${block.depthM.toFixed(2)} m, P = ${(block.pressureBottomPa / 1000).toFixed(2)} kPa).`;
       } else {
         state = "Sinks";
-        description = "The block is denser than the fluid. Even fully submerged, its weight exceeds the buoyant force.";
+        description = `The block is denser than the fluid. Even fully submerged, its weight exceeds the buoyant force (bottom depth h = ${block.depthM.toFixed(2)} m, P = ${(block.pressureBottomPa / 1000).toFixed(2)} kPa).`;
       }
       row.classList.toggle("is-sinking", state === "Sinks");
       row.classList.toggle("is-neutral", state === "Neutral density");
@@ -584,17 +608,26 @@
     ctx.lineTo(LAB_TANK.right, fluidTop);
     ctx.stroke();
 
-    // Depth lines
+    // Depth lines & Fluid Pressure P = P0 + rho_f * g * h
     if (labState.showDepth) {
       ctx.save();
+      ctx.font = "bold 10.5px Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "bottom";
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillText(`0.00 m | P₀ = ${(ATMOSPHERIC_PRESSURE_PA / 1000).toFixed(1)} kPa`, LAB_TANK.left + 8, fluidTop - 4);
+
       ctx.setLineDash([5, 5]);
       ctx.strokeStyle = "rgba(15, 23, 42, 0.25)";
       ctx.lineWidth = 1;
-      for (let y = fluidTop + 40; y < LAB_TANK.bottom; y += 40) {
+      for (let y = fluidTop + 50; y < LAB_TANK.bottom - 6; y += 50) {
+        const depthM = (y - fluidTop) / PIXELS_PER_METER;
+        const pPa = computeFluidPressurePa(labState.fluidDensity, labState.gravity, depthM);
         ctx.beginPath();
         ctx.moveTo(LAB_TANK.left + 6, y);
         ctx.lineTo(LAB_TANK.right - 6, y);
         ctx.stroke();
+        ctx.fillText(`${depthM.toFixed(2)} m | ${(pPa / 1000).toFixed(2)} kPa`, LAB_TANK.left + 8, y - 3);
       }
       ctx.restore();
     }
@@ -797,8 +830,8 @@
     const crushBtn = document.getElementById("cb-crush-btn");
     crushBtn.classList.toggle("is-crushed", cbState.boat.crushed);
     crushBtn.textContent = cbState.boat.crushed
-      ? "Reshape Lump Back into Hollow Boat"
-      : "Crush Boat into Solid Lump";
+      ? "Reshape Lump Back into Hollow Ship"
+      : "Crush Ship into Solid Lump";
 
     // Comparison Proof Cards
     const coinFloats = cm.maxDispGrams >= cbState.coin.mass;
@@ -823,7 +856,7 @@
     const boatStatus = document.getElementById("cb-boat-status");
     document.getElementById("cb-boat-card-title").textContent = cbState.boat.crushed
       ? "Crushed Solid Metal Lump"
-      : "Hollow Metal Boat";
+      : "Hollow Metal Ship";
     boatCard.className = `proof-card ${boatFloats ? "proof-float" : "proof-sink"}`;
     boatStatus.className = `status-tag ${boatFloats ? "tag-float" : "tag-sink"}`;
     boatStatus.textContent = cbState.boat.flooded ? "FLOODED & SUNK" : boatFloats ? "FLOATS" : "SINKS";
@@ -843,7 +876,7 @@
     } else {
       const pct = ((bm.totalMass / bm.maxDispGrams) * 100).toFixed(0);
       document.getElementById("cb-boat-verdict").innerHTML =
-        `Even though the boat weighs <strong>${bm.totalMass} g</strong> (${(bm.totalMass / cbState.coin.mass).toFixed(0)}× heavier than the coin!), its hollow shape can displace up to <strong>${bm.maxDispGrams.toFixed(0)} g</strong> of liquid. It floats at <strong>${pct}% submerged</strong> where displaced liquid = <strong>${bm.totalMass} g</strong>!`;
+        `Even though the ship weighs <strong>${bm.totalMass} g</strong> (${(bm.totalMass / cbState.coin.mass).toFixed(0)}× heavier than the coin!), its hollow shape can displace up to <strong>${bm.maxDispGrams.toFixed(0)} g</strong> of liquid. It floats at <strong>${pct}% submerged</strong> where displaced liquid = <strong>${bm.totalMass} g</strong>!`;
     }
   }
 
@@ -1040,6 +1073,16 @@
         b.y = CB_TANK.bottom - box.h;
         if (b.vy > 0) b.vy = 0;
       }
+    }
+
+    // Keep live displaced water readout on the Boat comparison card synchronized
+    const curDispGrams = bm.maxDispGrams * b.subFrac;
+    const boatDispText = document.getElementById("cb-boat-d-text");
+    const boatDispBar = document.getElementById("cb-boat-d-bar");
+    if (boatDispText && boatDispBar) {
+      const maxBoatScale = Math.max(bm.totalMass, bm.maxDispGrams, 1);
+      boatDispText.textContent = `${curDispGrams.toFixed(0)} g / ${bm.maxDispGrams.toFixed(0)} g max`;
+      boatDispBar.style.width = `${(bm.maxDispGrams / maxBoatScale) * 100}%`;
     }
   }
 
@@ -1248,10 +1291,10 @@
       ctx.fill();
       ctx.stroke();
 
-      // Boat mass label above
+      // Ship mass label above
       ctx.fillStyle = "#0f172a";
       ctx.font = "bold 12px Segoe UI, sans-serif";
-      ctx.fillText(`Metal Boat: ${bm.totalMass} g`, b.x + box.w / 2, b.y - 10);
+      ctx.fillText(`Metal Ship: ${bm.totalMass} g`, b.x + box.w / 2, b.y - 10);
     }
     ctx.restore();
 

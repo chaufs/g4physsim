@@ -15,7 +15,7 @@
          Buoyancy Lab
       </button>
       <button class="tab-btn" data-tab="coin-boat" role="tab" aria-selected="false">
-         Coin vs. Boat
+         Coin vs. Ship
       </button>
     </nav>
   </header>
@@ -192,26 +192,14 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: COIN VS BOAT ==================== -->
+    <!-- ==================== TAB 2: COIN VS SHIP ==================== -->
     <section id="tab-coin-boat" class="tab-panel" role="tabpanel">
-      <div class="paradox-banner">
-      
-        <div>
-          <h2>The Coin vs. Boat Paradox</h2>
-          <p>
-            A solid metal <strong>coin (10 g)</strong> sinks immediately, while a <strong>metal boat (500 g — 50× heavier!)</strong> floats effortlessly.
-            Why? <strong>Not because the coin is heavier!</strong> The coin sinks because it is <em>heavier than the water it displaces</em>,
-            while the boat floats because its hollow shape lets it displace enough water to <em>match or exceed its own weight</em>.
-          </p>
-        </div>
-      </div>
-
       <div class="sim-layout">
         <div class="stage-column">
           <div class="canvas-card">
             <div class="canvas-toolbar">
               <div class="toolbar-hint">
-                <strong>Drag</strong> the Coin or Boat, <strong>Add Coins</strong> into the boat, or <strong>Crush the Boat</strong> into a solid lump!
+                <strong>Drag</strong> the Coin or Ship, <strong>Add Coins</strong> into the ship, or <strong>Crush the Ship</strong> into a solid lump!
               </div>
               <div class="toolbar-actions">
                 <button id="cb-drop-both-btn" class="btn btn-primary btn-sm">⬇ Drop Both in Water</button>
@@ -250,7 +238,7 @@
 
             <div class="proof-card proof-float" id="cb-boat-card">
               <div class="proof-header">
-                <h3 id="cb-boat-card-title">Hollow Metal Boat</h3>
+                <h3 id="cb-boat-card-title">Hollow Metal Ship</h3>
                 <span class="status-tag tag-float" id="cb-boat-status">FLOATS</span>
               </div>
               <div class="proof-bars">
@@ -297,10 +285,10 @@
             </div>
           </div>
 
-          <!-- Experiment 2: Boat Shape & Cargo -->
+          <!-- Experiment 2: Ship Shape & Cargo -->
           <div class="panel">
             <div class="panel-header">
-              <h2>Boat Shape &amp; Cargo</h2>
+              <h2>Ship Shape &amp; Cargo</h2>
               <span class="pill pill-fluid" id="cb-boat-eff-pill">0.50 g/cm³ avg</span>
             </div>
             <div class="control-row">
@@ -319,19 +307,19 @@
             </div>
 
             <div class="experiment-box">
-              <div class="exp-box-title"> Experiment 1: Load Coins onto Boat</div>
+              <div class="exp-box-title"> Experiment 1: Load Coins onto Ship</div>
               <p class="small-note">Watch displaced water rise as cargo increases until weight exceeds max displacement!</p>
               <div class="btn-group">
                 <button id="cb-add-coin-btn" class="btn btn-primary btn-sm">+ Add Coin (+25 g)</button>
                 <button id="cb-remove-coin-btn" class="btn btn-secondary btn-sm">− Remove</button>
               </div>
-              <div class="cargo-readout">Coins in boat: <strong id="cb-cargo-count">0</strong> (<span id="cb-cargo-mass">0 g</span>)</div>
+              <div class="cargo-readout">Coins in ship: <strong id="cb-cargo-count">0</strong> (<span id="cb-cargo-mass">0 g</span>)</div>
             </div>
 
             <div class="experiment-box mt-sm">
-              <div class="exp-box-title"> Experiment 2: Crush Boat into Solid Metal</div>
+              <div class="exp-box-title"> Experiment 2: Crush Ship into Solid Metal</div>
               <p class="small-note">Same 500 g of metal, zero air trapped inside! Watch what happens when displaced volume shrinks.</p>
-              <button id="cb-crush-btn" class="btn btn-warning btn-full">Crush Boat into Solid Lump</button>
+              <button id="cb-crush-btn" class="btn btn-warning btn-full">Crush Ship into Solid Lump</button>
             </div>
           </div>
 
