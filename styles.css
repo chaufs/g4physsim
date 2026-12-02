@@ -27,6 +27,8 @@
 }
 
 body {
+  display: flex;
+  flex-direction: column;
 font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
@@ -133,6 +135,7 @@ font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, 
 
 /* Main Layout */
 .main-container {
+  width: 100%;
   max-width: 1420px;
   margin: 0 auto;
   padding: 18px 20px 36px;
@@ -865,4 +868,21 @@ input[type="range"] {
 #lab-explanations .explanation-banner {
   border: 0; border-top: 1px solid var(--border); border-radius: 0;
   box-shadow: none; padding: .75rem 0 .25rem;
+}
+
+.app-credits {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .2rem 1rem;
+  padding: .5rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: .8rem;
+  text-align: center;
 }
